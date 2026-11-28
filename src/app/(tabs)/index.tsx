@@ -6,6 +6,7 @@ import ListHeading from "@/components/ListHeading";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
 import { icons } from "@/constants/icons";
+import { posthog } from "@/lib/posthog";
 import { formatCurrency } from "@/lib/utils";
 import { useUser } from "@clerk/expo";
 import dayjs from "dayjs";
@@ -20,6 +21,23 @@ export default function App() {
   const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Your account';
   const initials = displayName.slice(0, 1).toUpperCase();
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
+
+  const handleSubscriptionPress = (subscription: Subscription) => {
+    const isExpanded = expandedSubscriptionId !== subscription.id;
+    setExpandedSubscriptionId(isExpanded ? subscription.id : null);
+    posthog?.capture('subscription_details_toggled', {
+      is_expanded: isExpanded,
+      ...(subscription.category ? { subscription_category: subscription.category } : {}),
+      ...(subscription.status ? { subscription_status: subscription.status } : {}),
+      billing_interval: subscription.billing,
+    });
+    posthog?.logger.info('subscription details toggled', {
+      is_expanded: isExpanded,
+      ...(subscription.category ? { subscription_category: subscription.category } : {}),
+      ...(subscription.status ? { subscription_status: subscription.status } : {}),
+      billing_interval: subscription.billing,
+    });
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-background p-5" >
@@ -75,7 +93,7 @@ export default function App() {
             <SubscriptionCard 
               { ...item }
               expanded={expandedSubscriptionId === item.id}
-              onPress={() => setExpandedSubscriptionId((currentId)=> currentId === item.id ? null : item.id)}
+              onPress={() => handleSubscriptionPress(item)}
             />
           )} 
           extraData={expandedSubscriptionId}

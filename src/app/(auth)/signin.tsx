@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { AuthButton, AuthField, AuthMessage } from '@/components/auth/AuthField';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { getClerkErrorMessage, validateEmail, validatePassword, validateVerificationCode } from '@/lib/auth-validation';
+import { posthog } from '@/lib/posthog';
 
 type SignInStep = 'credentials' | 'verification' | 'reset-code' | 'reset-password';
 type VerificationFlow = 'mfa' | 'device-trust';
@@ -51,6 +52,14 @@ export default function SignInScreen() {
       setMessage(getClerkErrorMessage(error, 'We could not finish signing you in. Please try again.'));
       return;
     }
+    posthog?.capture('sign_in_completed', {
+      sign_in_flow: step,
+      ...(factor ? { verification_factor: factor } : {}),
+    });
+    posthog?.logger.info('sign in completed', {
+      sign_in_flow: step,
+      ...(factor ? { verification_factor: factor } : {}),
+    });
     router.replace('/(tabs)');
   };
 

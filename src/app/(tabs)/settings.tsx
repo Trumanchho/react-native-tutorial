@@ -4,6 +4,8 @@ import { styled } from "nativewind";
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+
+import { posthog } from '@/lib/posthog';
 const SafeAreaView = styled(RNSafeAreaView);
 
 const Settings = () => {
@@ -17,6 +19,7 @@ const Settings = () => {
   const handleSignOut = async () => {
     setIsSigningOut(true);
     setError('');
+    posthog?.capture('sign_out_started');
     try {
       await clerk.signOut();
       router.replace('/(auth)/signin');

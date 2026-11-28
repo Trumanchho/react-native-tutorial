@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { AuthButton, AuthField, AuthMessage } from '@/components/auth/AuthField';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { getClerkErrorMessage, validateEmail, validatePassword, validateVerificationCode } from '@/lib/auth-validation';
+import { posthog } from '@/lib/posthog';
 
 type SignUpStep = 'details' | 'verify';
 
@@ -37,6 +38,8 @@ export default function SignUpScreen() {
       setMessage(getClerkErrorMessage(error, 'Your account is ready, but we could not finish signing you in. Please try again.'));
       return;
     }
+    posthog?.capture('sign_up_completed', { sign_up_flow: step });
+    posthog?.logger.info('sign up completed', { sign_up_flow: step });
     router.replace('/(tabs)');
   };
 

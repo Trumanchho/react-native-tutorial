@@ -55,3 +55,11 @@ Join our community of developers creating universal apps.
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
 # react-native-tutorial
+
+## PostHog deployment configuration
+
+Cloud builds use the Expo environment associated with each EAS build profile. Add `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` to **all three** Expo project environments (`development`, `preview`, and `production`) in Project settings → Environment variables. Use the same values as your local `.env.local` (or use environment-specific PostHog projects if desired). These are consumed by `app.config.js` and included in the client app configuration, so set visibility to **Sensitive**, not Secret. Client-side values are visible in the built app.
+
+The EAS profiles are explicitly mapped in `eas.json`, so development, preview, and production archives resolve the matching environment. For over-the-air updates, pass the matching environment explicitly, for example `eas update --environment production`.
+
+For local development, copy `.env.example` to `.env.local` and supply real values there. Do not commit `.env.local`.
