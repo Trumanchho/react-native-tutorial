@@ -262,7 +262,11 @@
     }
 
     .auth-logo-mark-text {
-        @apply text-2xl font-sans-extrabold text-background;
+        @apply text-2xl font-sans-extrabold text-primary;
+    }
+
+    .auth-brand-copy {
+        @apply gap-0.5;
     }
 
     .auth-wordmark {
@@ -282,7 +286,7 @@
     }
 
     .auth-card {
-        @apply mt-8 rounded-3xl border border-border bg-card p-5;
+        @apply mt-7 rounded-3xl border border-border bg-card p-5;
     }
 
     .auth-form {
@@ -297,12 +301,20 @@
         @apply text-sm font-sans-semibold text-primary;
     }
 
+    .auth-input-wrap {
+        @apply min-h-14 flex-row items-center rounded-2xl border border-border bg-background px-4;
+    }
+
     .auth-input {
-        @apply rounded-2xl border border-border bg-background px-4 py-4 text-base font-sans-medium text-primary;
+        @apply min-w-0 flex-1 py-4 text-base font-sans-medium text-primary;
     }
 
     .auth-input-error {
         @apply border-destructive;
+    }
+
+    .auth-input-action {
+        @apply ml-3 py-2 text-xs font-sans-bold text-accent;
     }
 
     .auth-error {
@@ -355,6 +367,22 @@
 
     .auth-link {
         @apply text-sm font-sans-bold text-accent;
+    }
+
+    .auth-trust-note {
+        @apply mt-5 flex-row items-center justify-center gap-2;
+    }
+
+    .auth-trust-mark {
+        @apply size-1.5 rounded-full bg-success;
+    }
+
+    .auth-trust-copy {
+        @apply text-xs font-sans-medium text-muted-foreground;
+    }
+
+    .auth-code-email {
+        @apply mb-5 text-sm font-sans-medium text-muted-foreground;
     }
 
     .modal-overlay {

@@ -1,5 +1,5 @@
 import { formatCurrency, formatStatusLabel } from '@/lib/utils'
-import clsx from 'clsx'
+import { clsx } from 'clsx'
 import dayjs from 'dayjs'
 import { Image, Pressable, Text, View } from 'react-native'
 
