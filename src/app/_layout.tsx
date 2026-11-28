@@ -1,5 +1,5 @@
 import '@/global.css';
-import { ClerkProvider } from '@clerk/expo';
+import { ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
@@ -17,6 +17,20 @@ export const unstable_settings = {
 
 SplashScreen.preventAutoHideAsync();
 
+function AppContent({ fontsReady }: { fontsReady: boolean }) {
+  const { isLoaded: authReady } = useAuth();
+
+  useEffect(() => {
+    if (fontsReady && authReady) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontsReady, authReady]);
+
+  if (!fontsReady || !authReady) return null;
+
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     'sans-regular': require('@/assets/fonts/PlusJakartaSans-Regular.ttf'),
@@ -26,22 +40,11 @@ export default function RootLayout() {
     'sans-extrabold': require('@/assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
     'sans-light': require('@/assets/fonts/PlusJakartaSans-Light.ttf'),
   });
-
-  useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded, fontError]);
-
-  // if (fontError) {
-  //   console.error("Font loading error:", fontError);
-  // }
-
-  if (!fontsLoaded && !fontError) return null;
+  const fontsReady = fontsLoaded || Boolean(fontError);
 
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <AppContent fontsReady={fontsReady} />
     </ClerkProvider>
   );
 }
