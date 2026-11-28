@@ -1,5 +1,4 @@
-import { HOME_BALANCE, HOME_SUBSCRIPTIONS, HOME_USER, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
-import images from "@/constants/images";
+import { HOME_BALANCE, HOME_SUBSCRIPTIONS, UPCOMING_SUBSCRIPTIONS } from "@/constants/data";
 import "@/global.css";
 import { FlatList, Image, Text, View } from "react-native";
 
@@ -8,6 +7,7 @@ import SubscriptionCard from "@/components/SubscriptionCard";
 import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
 import { icons } from "@/constants/icons";
 import { formatCurrency } from "@/lib/utils";
+import { useUser } from "@clerk/expo";
 import dayjs from "dayjs";
 import { styled } from "nativewind";
 import { useState } from "react";
@@ -16,6 +16,9 @@ const SafeAreaView = styled(RNSafeAreaView);
 
 export default function App() {
 
+  const { user } = useUser();
+  const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Your account';
+  const initials = displayName.slice(0, 1).toUpperCase();
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<string | null>(null);
 
   return (
@@ -25,8 +28,19 @@ export default function App() {
             <>
               <View className="home-header">
                 <View className="home-user">
-                  <Image source={images.avatar} className="home-avatar" />
-                  <Text className="home-user-name">{HOME_USER.name}</Text>
+                  {user?.imageUrl ? (
+                    <Image
+                      accessibilityLabel={`${displayName}'s profile picture`}
+                      source={{ uri: user.imageUrl }}
+                      resizeMode="cover"
+                      className="home-avatar"
+                    />
+                  ) : (
+                    <View className="home-avatar items-center justify-center bg-accent">
+                      <Text className="text-xl font-sans-bold text-white">{initials}</Text>
+                    </View>
+                  )}
+                  <Text className="home-user-name">{displayName}</Text>
                 </View>
                 <Image source={icons.add} className="home-add-icon"/>
               </View>
